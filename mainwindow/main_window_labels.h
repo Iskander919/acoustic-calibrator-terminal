@@ -40,6 +40,13 @@
 #define NUMERIC_WARNING          "Все поля должны иметь числовое значение"
 #define ID_NUMERIC_WARNING       "Серийный номер должен иметь целочисленное значение"
 
+#define TEMPERATURE_CORR_LABEL   "Температурная коррекция (y = kx + b):"
+#define TEMPERATURE_CORR_K_LABEL "Коэффициент k"
+#define TEMPERATURE_CORR_B_LABEL "Коэффициент b"
+#define TEMPERATURE_WRITE_BUTTON_LABEL "Записать коэффициенты коррекции"
+#define TEMPERATURE_READ_BUTTON_LABEL  "Прочитать коэффициенты коррекции"
+
+
 
 
 // dimensions:
@@ -59,6 +66,7 @@
 #define WRITE_114_TO_MEMORY_COMMAND   0x09
 #define WRITE_DEVICE_ID_COMMAND       0x0A
 #define READ_DEVICE_DATA_COMMAND      0x0B
+#define READ_TEMPERATURE_CORR_COMMAND 0x0E
 
 // adc refs:
 #define MODE_94_REF  "130"

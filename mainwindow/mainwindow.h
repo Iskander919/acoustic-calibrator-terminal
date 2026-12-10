@@ -47,6 +47,9 @@ public:
     QPushButton *infoButton          = nullptr;
     QPushButton *closeButton         = nullptr;
 
+    QPushButton *writeTempCorrButton = nullptr;
+    QPushButton *readTempCorrButton  = nullptr;
+
     QPushButton *readDeviceDataButton  = nullptr;
     QPushButton *writeDeviceDataButton = nullptr;
 
@@ -103,6 +106,16 @@ private:
 
     void deviceIdTextChanged();   // handler of changing text in device ID line edit
 
+    void tempCorrKTextChanged();  // handler of changing text in temperature correction line edit (K)
+
+    void tempCorrBTextChanged();  // handler of changing text in temperature correction line edit (B)
+
+    void updateWriteTempCorrButton(); // updates "Write Temp Corr" button when text in K or B line edit changes
+
+    void writeTempCorrButtonClicked(); // handler of clicking "Write Temp Corr" button
+
+    void readTempCorrButtonClicked();  // handler of clicking "Read Temp Corr" button
+
 
     // defining layouts:
     QHBoxLayout *mainLayout       = nullptr;
@@ -144,6 +157,10 @@ private:
     QString deviceId;
 
     QString checksumDevice;
+
+    // defining line edits for temperature correction
+    QLineEdit *tempCorrection_k_edit = nullptr;
+    QLineEdit *tempCorrection_b_edit  = nullptr;
 
 };
 

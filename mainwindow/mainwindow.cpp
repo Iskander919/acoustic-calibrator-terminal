@@ -95,6 +95,9 @@ void MainWindow::setupConnections() {
     // connecting Write id button
     connect(writeDeviceDataButton, &QPushButton::clicked, this, &MainWindow::writeIdClicked);
 
+    // connecting signal of changing text in temp corr line edit
+    connect(tempCorrection_b_edit, &QLineEdit::textChanged, this, &MainWindow::updateWriteTempCorrButton);
+
 }
 
 /**
@@ -158,6 +161,11 @@ void MainWindow::setupDeviceDataLayout() {
     QLabel *softwareVersionLabel = new QLabel(this);
     QLabel *checksumLabel        = new QLabel(this);
 
+    // defining labels for temperature correction factors (k and b)
+    QLabel *temperature_corr_header = new QLabel(this);
+    QLabel *temperature_k_label = new QLabel(this);
+    QLabel *temperature_b_label = new QLabel(this);
+
     // defining buttons:
     readDeviceDataButton         = new QPushButton(DEVICE_DATA_BUTTN_LABEL);
 
@@ -177,6 +185,20 @@ void MainWindow::setupDeviceDataLayout() {
     softwareVersionLabel -> setText(SOFTWARE_VERSION_LABEL);
     checksumLabel        -> setText(CHECKSUM_LABEL);
 
+    // defining labels, line edits and buttons for temperature correction
+    temperature_corr_header -> setText(TEMPERATURE_CORR_LABEL);
+    temperature_k_label     -> setText(TEMPERATURE_CORR_K_LABEL);
+    temperature_b_label     -> setText(TEMPERATURE_CORR_B_LABEL);
+
+    tempCorrection_k_edit = new QLineEdit(this);
+    tempCorrection_b_edit = new QLineEdit(this);
+
+    writeTempCorrButton = new QPushButton(TEMPERATURE_WRITE_BUTTON_LABEL);
+    readTempCorrButton  = new QPushButton(TEMPERATURE_READ_BUTTON_LABEL);
+
+    writeTempCorrButton -> setEnabled(false);
+
+
     // adding widgets to layout
     deviceDataLayout -> addWidget(deviceNumberLabel);
     deviceDataLayout -> addWidget(deviceNumberEdit);
@@ -192,6 +214,17 @@ void MainWindow::setupDeviceDataLayout() {
 
     readDeviceDataButton  -> setEnabled(false);
     writeDeviceDataButton -> setEnabled(false);
+
+    deviceDataLayout -> addWidget(temperature_corr_header);
+
+    deviceDataLayout -> addWidget(temperature_k_label);
+    deviceDataLayout -> addWidget(tempCorrection_k_edit);
+
+    deviceDataLayout -> addWidget(temperature_b_label);
+    deviceDataLayout -> addWidget(tempCorrection_b_edit);
+
+    deviceDataLayout -> addWidget(writeTempCorrButton);
+    deviceDataLayout -> addWidget(readTempCorrButton);
 
     deviceDataLayout -> addStretch();
 
@@ -634,3 +667,46 @@ void MainWindow::updateChecksumLineEdit() {
     checksumEdit -> setText(QString::number(serialDriver -> getChecksum(), 16));
 
 }
+
+/**
+ * @brief MainWindow::tempCorrKTextChanged
+ */
+void MainWindow::tempCorrKTextChanged() {
+
+    updateWriteTempCorrButton();
+
+}
+
+/**
+ * @brief MainWindow::tempCorrBTextChanged
+ */
+void MainWindow::tempCorrBTextChanged() {
+
+    updateWriteTempCorrButton();
+
+}
+
+/**
+ * @brief MainWindow::updateWriteTempCorrButton
+ */
+void MainWindow::updateWriteTempCorrButton() {
+
+    bool editEmpty = ((tempCorrection_b_edit -> text().isEmpty()) || (tempCorrection_k_edit -> text().isEmpty()));
+    bool editNumericK = false;
+    bool editNumericB = false;
+
+    tempCorrection_b_edit -> text().trimmed().toFloat(&editNumericK);
+    tempCorrection_b_edit -> text().trimmed().toFloat(&editNumericB);
+
+    writeTempCorrButton -> setEnabled(!editEmpty && editNumericB && editNumericK);
+}
+
+/**
+ * @brief writeTempCorrButtonClicked
+ */
+void writeTempCorrButtonClicked() { }
+
+/**
+ * @brief readTempCorrButtonClicked
+ */
+void readTempCorrButtonClicked() { }
