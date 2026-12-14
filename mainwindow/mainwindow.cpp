@@ -98,6 +98,12 @@ void MainWindow::setupConnections() {
     // connecting signal of changing text in temp corr line edit
     connect(tempCorrection_b_edit, &QLineEdit::textChanged, this, &MainWindow::updateWriteTempCorrButton);
 
+    // connecting signal of clicking the "Read Temp Corr" button
+    connect(readTempCorrButton, &QPushButton::clicked, this, &MainWindow::readTempCorrButtonClicked);
+
+    // connecting signal of clicking the "Write Temp Corr" button
+    connect(writeTempCorrButton, &QPushButton::clicked, this, &MainWindow::writeTempCorrButtonClicked);
+
 }
 
 /**
@@ -197,6 +203,7 @@ void MainWindow::setupDeviceDataLayout() {
     readTempCorrButton  = new QPushButton(TEMPERATURE_READ_BUTTON_LABEL);
 
     writeTempCorrButton -> setEnabled(false);
+    readTempCorrButton -> setEnabled(false);
 
 
     // adding widgets to layout
@@ -352,6 +359,8 @@ void MainWindow::connectClicked() {
 
         readDeviceDataButton  -> setEnabled(true);
         writeDeviceDataButton -> setEnabled(true);
+
+        readTempCorrButton -> setEnabled(true);
 
     }
 
@@ -594,7 +603,7 @@ void MainWindow::writeIdClicked() {
     }
 
     updateChecksumLineEdit();
-    //serialDriver -> requestChecksumFromDevice();
+    // serialDriver -> requestChecksumFromDevice();
 
 }
 
@@ -610,15 +619,15 @@ void MainWindow::convertReadBytesToStrings() {
 
     int size = serialDriver -> getReceiveBufferSize();
 
-    qDebug() << "Read buffer size: "<< size;
+    qDebug() << "MainWindow::convertReadBytesToStrings:Read buffer size: "<< size;
 
     if (size < 20) return;
 
     // checking if checksum was got (receivedBytes[0] = 0x01)
     if(serialDriver -> receivedBytes[0] == 0x01) {
 
-        qDebug() << "Checksum slot called";
-        qDebug() << "Checksum:";
+        qDebug() << "MainWindow::convertReadBytesToStrings:Checksum slot called";
+        qDebug() << "MainWindow::convertReadBytesToStrings:Checksum:";
         qDebug() << serialDriver -> receivedBytes.toHex();
 
         checksumDevice = QString::number(serialDriver -> getChecksumFromArray(), 16);
@@ -632,19 +641,30 @@ void MainWindow::convertReadBytesToStrings() {
 
     if(serialDriver -> receivedBytes[0] == 0x0D) {
 
-        qDebug() << "Handshake got";
+        qDebug() << "MainWindow::convertReadBytesToStrings:Handshake got";
 
         this -> deviceConnectionEstablished = true;
 
 
     }
 
-    qDebug() << "Slot called: convert bytes to strings";
+    // checking if we got a temperature info
+    if(serialDriver -> receivedBytes[19] == 0x1A) {
+
+        qDebug() << "MainWindow::convertReadBytesToStrings: got a temperature info";
+
+        convertTempCoeffsToStrings();
+
+        return;
+
+    }
+
+    qDebug() << "MainWindow::convertReadBytesToStrings: slot called: convert bytes to strings";
 
     serialDriver -> parseBytes(&softwareVersion, &deviceId);
     serialDriver -> clearInputBuffer();
 
-    // device data (device ID and software version were got). Update this fileds
+    // device data (device ID and software version were got). Update this fields
     updateDeviceInfoLines();
 
 }
@@ -704,9 +724,41 @@ void MainWindow::updateWriteTempCorrButton() {
 /**
  * @brief writeTempCorrButtonClicked
  */
-void writeTempCorrButtonClicked() { }
+void MainWindow::writeTempCorrButtonClicked() {
+
+    float k = tempCorrection_k_edit -> text().trimmed().toFloat();
+    float b = tempCorrection_b_edit -> text().trimmed().toFloat();
+
+    serialDriver -> sendCommand(k, b, 0, 0, 0, WRITE_TEMP_CORR_COMMAND);
+
+    updateChecksumLineEdit();
+
+    QThread::msleep(100);
+
+    // console -> appendPlainText(DEVICE_CHECKSUM_LABEL);
+    // console -> appendPlainText(checksumDevice);
+}
 
 /**
  * @brief readTempCorrButtonClicked
  */
-void readTempCorrButtonClicked() { }
+void MainWindow::readTempCorrButtonClicked() {
+
+    serialDriver -> sendCommand(0, 0, 0, 0, 0, READ_TEMPERATURE_CORR_COMMAND);
+
+}
+
+/**
+ * @brief MainWindow::convertTempCoeffsToStrings
+ */
+void MainWindow::convertTempCoeffsToStrings() {
+
+    QThread::msleep(100);
+
+    QString k = "", b = "";
+
+    serialDriver -> parseTemperatureBytes(&k, &b);
+    tempCorrection_k_edit -> setText(k);
+    tempCorrection_b_edit -> setText(b);
+
+}

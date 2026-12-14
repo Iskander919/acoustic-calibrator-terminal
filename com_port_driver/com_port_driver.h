@@ -38,6 +38,9 @@ public:
 
     void parseBytes(QString *pSoftwareVersion, QString *pDeviceId);
 
+    // parser for temperature coeffs
+    void parseTemperatureBytes(QString *pK, QString *pB);
+
     int getReceiveBufferSize();
 
     QSerialPort *SerialPortObj;

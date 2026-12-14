@@ -360,3 +360,34 @@ void SerialDriver::sendHandshake() {
     sendCommand(0, 0, 0, 0,0, HANDSHAKE_COMMAND);
 
 }
+
+/**
+ * @brief SerialDriver::parseTemperatureBytes parses received array of bytes to the K and B of
+ *        temperature coefficients
+ * @param pK pointer to the string where K will be stored
+ * @param pB pointer to the string where B will be stored
+ */
+void SerialDriver::parseTemperatureBytes(QString *pK, QString *pB) {
+
+    QByteArray bytes = this -> receivedBytes;
+
+    qDebug() << "parseTempBytes: bytes:" << bytes;
+
+    std::array<uint8_t, 4> kArr = {};
+    std::array<uint8_t, 4> bArr = {};
+
+    // getting k and b
+    for (int i = 0; i < 4; ++i) {
+
+        kArr[i] = bytes[7 - i];
+        bArr[i] = bytes[11 - i];
+
+    }
+
+    // converting to floats
+    float kFloat = std::bit_cast<float>(kArr);
+    float bFloat = std::bit_cast<float>(bArr);
+
+    *pK = QString::number(kFloat);
+    *pB = QString::number(bFloat);
+}

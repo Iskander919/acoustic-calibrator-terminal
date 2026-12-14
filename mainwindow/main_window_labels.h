@@ -67,6 +67,7 @@
 #define WRITE_DEVICE_ID_COMMAND       0x0A
 #define READ_DEVICE_DATA_COMMAND      0x0B
 #define READ_TEMPERATURE_CORR_COMMAND 0x0E
+#define WRITE_TEMP_CORR_COMMAND       0x0F
 
 // adc refs:
 #define MODE_94_REF  "130"

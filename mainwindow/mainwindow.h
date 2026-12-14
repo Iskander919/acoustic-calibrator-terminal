@@ -116,6 +116,10 @@ private:
 
     void readTempCorrButtonClicked();  // handler of clicking "Read Temp Corr" button
 
+    void convertTempCoeffsToStrings();
+
+    void requestChecksumButtonClicked();
+
 
     // defining layouts:
     QHBoxLayout *mainLayout       = nullptr;
