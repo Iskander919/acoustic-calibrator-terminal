@@ -22,6 +22,12 @@ public:
 
     SerialDriver();
 
+    ~SerialDriver();
+
+    // denying copy
+    SerialDriver(const SerialDriver&)               = delete;
+    SerialDriver &operator = (const SerialDriver &) = delete;
+
     void openSerialPort(const QString &portName);
 
     void sendCommand(const float pCoeff, const float iCoeff, const float dCoeff, const float corr,

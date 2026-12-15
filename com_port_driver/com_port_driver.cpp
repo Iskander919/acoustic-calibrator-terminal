@@ -13,6 +13,12 @@ SerialDriver::SerialDriver() {
 
 }
 
+SerialDriver::~SerialDriver() {
+
+    delete this -> SerialPortObj;
+
+}
+
 /**
  * @brief SerialDriver::openSerialPort
  * @param portName
@@ -30,14 +36,14 @@ void SerialDriver::openSerialPort(const QString &portName) {
 
     if (!this -> SerialPortObj -> isOpen()) {
 
-        qDebug() << "COM Port Error: " << this -> SerialPortObj -> error();
+        qDebug() << "SerialDriver::openSerialPort(): COM Port Error: " << this -> SerialPortObj -> error();
         this -> ok = false;
 
     }
 
     else {
 
-        qDebug() << "Opening successful";
+        qDebug() << "SerialDriver::openSerialPort(): opening successful";
         this -> ok = true;
 
     }
@@ -143,13 +149,13 @@ void SerialDriver::sendCommand(const float pCoeff, const float iCoeff, const flo
 
     if(SerialPortObj -> waitForBytesWritten(10000)) {
 
-        qDebug() << "Bytes written successfully";
+        qDebug() << "SerialDriver::sendCommand(): Bytes written successfully";
 
     }
 
     else {
 
-        qDebug() << "Failed to write to serial port" << SerialPortObj -> errorString();
+        qDebug() << "SerialDriver::sendCommand(): Failed to write to serial port" << SerialPortObj -> errorString();
 
     }
 
@@ -233,8 +239,8 @@ void SerialDriver::parseBytes(QString *pSoftwareVersion, QString *pDeviceId) {
     *pSoftwareVersion = QString::number(version, 'f', 1);
 
     /*----------------------------------------*/
-    qDebug() << "version: "  << *pSoftwareVersion;
-    qDebug() << "deviceId: " << *pDeviceId;
+    qDebug() << "SerialDriver::parseBytes(): version: "  << *pSoftwareVersion;
+    qDebug() << "SerialDriver::parseBytes(): deviceId: " << *pDeviceId;
     /*----------------------------------------*/
 
  }
@@ -371,7 +377,7 @@ void SerialDriver::parseTemperatureBytes(QString *pK, QString *pB) {
 
     QByteArray bytes = this -> receivedBytes;
 
-    qDebug() << "parseTempBytes: bytes:" << bytes;
+    qDebug() << "SerialDriver::parseTemperatureBytes(): parseTempBytes: bytes:" << bytes;
 
     std::array<uint8_t, 4> kArr = {};
     std::array<uint8_t, 4> bArr = {};

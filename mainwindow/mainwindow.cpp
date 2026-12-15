@@ -255,6 +255,8 @@ void MainWindow::setupConsoleLayout() {
 
     console -> setReadOnly(true);
 
+    console -> setMaximumBlockCount(100);
+
     correctionEdit = new QLineEdit(MODE_94_REF);
     pCoeffEdit     = new QLineEdit(P_DEFAULT);
     iCoeffEdit     = new QLineEdit(I_DEFAULT);
@@ -548,7 +550,12 @@ void MainWindow::modeSelectorChanged() {
  */
 void MainWindow::infoClicked() {
 
-    infoWindow = new InfoWindow(this);
+    if(infoWindow == nullptr) {
+
+        infoWindow = new InfoWindow(this);
+
+    }
+
     infoWindow -> show();
 
 }
@@ -728,6 +735,22 @@ void MainWindow::writeTempCorrButtonClicked() {
 
     float k = tempCorrection_k_edit -> text().trimmed().toFloat();
     float b = tempCorrection_b_edit -> text().trimmed().toFloat();
+
+    if(k > 999 || k < -999) {
+
+        qDebug() << "MainWindow::writeTempCorrButtonClicked(): k is out of range (-999..999)";
+        console -> appendPlainText(TEMPERATURE_K_IS_INCORRECT);
+        return;
+
+    }
+
+    if(b > 999 || b < -999) {
+
+        qDebug() << "MainWindow::writeTempCorrButtonClicked(): b is out of range (-999..999)";
+        console -> appendPlainText(TEMPERATURE_B_IS_INCORRECT);
+        return;
+
+    }
 
     serialDriver -> sendCommand(k, b, 0, 0, 0, WRITE_TEMP_CORR_COMMAND);
 

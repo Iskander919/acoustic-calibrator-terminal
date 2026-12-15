@@ -10,8 +10,8 @@
 #define ERASE_MEM_BUTTON_LABEL  "Стереть память"
 #define INFO_BUTTON_LABEL       "Справка"
 #define CLOSE_BUTTON_LABEL      "Закрыть"
-#define DEVICE_DATA_BUTTN_LABEL "Прочитать"
-#define DEVICE_DATA_WRITE_BUTTON_LABEL "Записать"
+#define DEVICE_DATA_BUTTN_LABEL "Прочитать серийный номер и версию ПО"
+#define DEVICE_DATA_WRITE_BUTTON_LABEL "Записать серийный номер"
 
 #define CORRECTION_EDIT_LABEL   "Уровень"
 #define P_EDIT_LABEL            "P"
@@ -45,6 +45,9 @@
 #define TEMPERATURE_CORR_B_LABEL "Коэффициент b"
 #define TEMPERATURE_WRITE_BUTTON_LABEL "Записать коэффициенты коррекции"
 #define TEMPERATURE_READ_BUTTON_LABEL  "Прочитать коэффициенты коррекции"
+
+#define TEMPERATURE_K_IS_INCORRECT "k выходит за допустимые пределы (-999..999)"
+#define TEMPERATURE_B_IS_INCORRECT "b выходит за длпустимые пределы (-999..999)"
 
 
 
